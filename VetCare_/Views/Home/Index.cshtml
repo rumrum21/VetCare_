@@ -1,12 +1,17 @@
-﻿@{
+﻿@model VetCare.ViewModels.DashboardViewModel
+
+@{
     ViewData["Title"] = "Anasayfa";
 }
 
-<!-- GİRİŞ -->
+<!-- KARŞILAMA ALANI -->
 <div class="welcome-section">
     <div>
         <h2>Hoş Geldiniz! 🐾</h2>
-        <p>VetCare hoş geldiniz. Kliniğinizin genel durumunu buradan takip edebilirsiniz.</p>
+        <p>
+            VetCare veteriner klinik yönetim paneline hoş geldiniz.
+            Kliniğinizin genel durumunu buradan takip edebilirsiniz.
+        </p>
     </div>
 
     <div class="welcome-icon">
@@ -14,14 +19,14 @@
     </div>
 </div>
 
-<!-- İSTATİSTİK  -->
+<!-- İSTATİSTİK KARTLARI -->
 <div class="stats-grid">
 
     <div class="stat-card">
         <div class="stat-icon purple-icon">👥</div>
         <div>
             <p>Toplam Hayvan Sahibi</p>
-            <h3>0</h3>
+            <h3>@Model.ToplamHayvanSahibi</h3>
             <small>Kayıtlı sahip</small>
         </div>
     </div>
@@ -30,7 +35,7 @@
         <div class="stat-icon turquoise-icon">🐾</div>
         <div>
             <p>Kayıtlı Hayvan</p>
-            <h3>0</h3>
+            <h3>@Model.ToplamHayvan</h3>
             <small>Toplam hasta</small>
         </div>
     </div>
@@ -38,9 +43,9 @@
     <div class="stat-card">
         <div class="stat-icon blue-icon">📅</div>
         <div>
-            <p>Bugünkü Randevular</p>
-            <h3>0</h3>
-            <small>Planlanan randevu</small>
+            <p>Bugünkü Muayeneler</p>
+            <h3>@Model.BugunkuMuayeneSayisi</h3>
+            <small>Bugün yapılan muayeneler</small>
         </div>
     </div>
 
@@ -48,7 +53,7 @@
         <div class="stat-icon pink-icon">💉</div>
         <div>
             <p>Yaklaşan Aşılar</p>
-            <h3>0</h3>
+            <h3>@Model.YaklasanAsiSayisi</h3>
             <small>Takip edilmesi gereken</small>
         </div>
     </div>
@@ -58,10 +63,11 @@
 <!-- ALT BÖLÜM -->
 <div class="dashboard-grid">
 
+    <!-- SON MUAYENELER -->
     <div class="dashboard-card">
         <div class="card-heading">
-            <h4>Son Randevular</h4>
-            <span>Son işlemler</span>
+            <h4>Son Muayeneler</h4>
+            <span>Son 5 işlem</span>
         </div>
 
         <div class="table-responsive">
@@ -71,35 +77,112 @@
                         <th>Hayvan</th>
                         <th>Sahibi</th>
                         <th>İşlem</th>
-                        <th>Durum</th>
+                        <th>Tarih</th>
                     </tr>
                 </thead>
 
                 <tbody>
-                <!--Sonra düzenle-->>
+                    @if (Model.SonMuayeneler != null && Model.SonMuayeneler.Any())
+                    {
+                        @foreach (var muayene in Model.SonMuayeneler)
+                        {
+                            <tr>
+                                <td>@(muayene.Pet?.Name ?? "Belirtilmemiş")</td>
+                                <td>@(muayene.Pet?.Owner?.FullName ?? "Belirtilmemiş")</td>
+                                <td>@muayene.YapilanIslem</td>
+                                <td>@muayene.MuayeneTarihi.ToString("dd.MM.yyyy")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                Henüz muayene kaydı bulunmuyor.
+                            </td>
+                        </tr>
+                    }
                 </tbody>
             </table>
         </div>
     </div>
 
+    <!-- AŞI HATIRLATMALARI -->
     <div class="dashboard-card vaccine-card">
         <div class="card-heading">
             <h4>Aşı Hatırlatmaları</h4>
         </div>
 
-        <div class="vaccine-item">
-            <span class="vaccine-icon">💉</span>
-   
-        </div>
+        @if (Model.YaklasanAsilar != null && Model.YaklasanAsilar.Any())
+        {
+            @foreach (var asi in Model.YaklasanAsilar)
+            {
+                <div class="vaccine-item">
+                    <span class="vaccine-icon">💉</span>
 
-        <div class="vaccine-item">
-            <span class="vaccine-icon">💉</span>
+                    <div>
+                        <strong>@asi.AsiAdi</strong>
+                        <small>
+                            Hayvan: @(asi.Pet?.Name ?? "Belirtilmemiş")
+                        </small>
+                        <small>
+                            Sonraki aşı:
+                            @asi.SonrakiAsiTarihi?.ToString("dd.MM.yyyy")
+                        </small>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="vaccine-item">
+                <span class="vaccine-icon">💉</span>
+                <div>
+                    <strong>Aşı hatırlatması bulunmuyor.</strong>
+                    <small>Yeni aşı kayıtları burada görüntülenecek.</small>
+                </div>
             </div>
+        }
 
-        <div class="vaccine-item">
-            <span class="vaccine-icon">💉</span>
-     
-        </div>
     </div>
 
+</div>
+
+<!-- KRİTİK STOK UYARILARI -->
+<div class="dashboard-card mt-4">
+    <div class="card-heading">
+        <h4>⚠️ Kritik Stoktaki İlaçlar</h4>
+        <span>Stok takibi</span>
+    </div>
+
+    @if (Model.KritikStoktakiIlaclar != null && Model.KritikStoktakiIlaclar.Any())
+    {
+        <div class="table-responsive">
+            <table class="table dashboard-table">
+                <thead>
+                    <tr>
+                        <th>İlaç Adı</th>
+                        <th>Mevcut Stok</th>
+                        <th>Kritik Stok Seviyesi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ilac in Model.KritikStoktakiIlaclar)
+                    {
+                        <tr>
+                            <td>@ilac.IlacAdi</td>
+                            <td>@ilac.StokMiktari</td>
+                            <td>@ilac.KritikStokSeviyesi</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted py-3 mb-0">
+            Kritik seviyede stok bulunan ilaç yok.
+        </p>
+    }
 </div>

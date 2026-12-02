@@ -1,5 +1,4 @@
-﻿
-using System;
+﻿using System;
 using System.ComponentModel.DataAnnotations;
 
 namespace VetCare.Models
@@ -25,5 +24,6 @@ namespace VetCare.Models
 
         public Owner? Owner { get; set; }
         public ICollection<Muayene> Muayeneler { get; set; } = new List<Muayene>();
+        public ICollection<Asi> Asilar { get; set; } = new List<Asi>();
     }
 }

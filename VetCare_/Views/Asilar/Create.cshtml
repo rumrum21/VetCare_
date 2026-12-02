@@ -1,0 +1,61 @@
+﻿@using VetCare.Models
+
+@{
+    ViewData["Title"] = "Aşı Ekle";
+    var pets = ViewBag.Pets as List<Pet>;
+}
+
+<h2 class="mb-4">Yeni Aşı Ekle</h2>
+
+<div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+<form asp-controller="Asilar" asp-action="Create" method="post">
+
+    <div class="mb-3">
+        <label class="form-label">Hayvan Seç</label>
+        <select name="PetId" class="form-select" required>
+            <option value="">Hayvan Seçiniz</option>
+            @if (pets != null)
+            {
+                foreach (var pet in pets)
+                {
+                    <option value="@pet.Id">@pet.Name - @pet.Species</option>
+                }
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Aşı Adı</label>
+        <input type="text" name="AsiAdi" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Aşı Tarihi</label>
+        <input type="date" name="AsiTarihi" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Sonraki Aşı Tarihi</label>
+        <input type="date" name="SonrakiAsiTarihi" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Veteriner</label>
+        <input type="text" name="Veteriner" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Açıklama</label>
+        <textarea name="Aciklama" class="form-control" rows="3"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-success">
+        Aşıyı Kaydet
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Geri Dön
+    </a>
+
+</form>

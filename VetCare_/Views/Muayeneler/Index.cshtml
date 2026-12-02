@@ -42,10 +42,11 @@
                                     <td>@muayene.MuayeneTarihi.ToString("dd.MM.yyyy")</td>
                                     <td>@muayene.MuayeneSaati.ToString(@"hh\:mm")</td>
                                     <td>@muayene.YapilanIslem</td>
+
                                     <td>
                                         <a asp-action="Edit"
                                            asp-route-id="@muayene.Id"
-                                           class="btn btn-sm btn-warning">
+                                           class="btn btn-sm btn-outline-primary">
                                             Düzenle
                                         </a>
 
@@ -54,7 +55,8 @@
                                               method="post"
                                               class="d-inline"
                                               onsubmit="return confirm('Bu muayene kaydını silmek istediğinize emin misiniz?');">
-                                            <button type="submit" class="btn btn-sm btn-danger">
+
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
                                                 Sil
                                             </button>
                                         </form>

@@ -22,6 +22,77 @@ namespace VetCare_.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("VetCare.Models.Asi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Aciklama")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("AsiAdi")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("AsiTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PetId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SonrakiAsiTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Veteriner")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PetId");
+
+                    b.ToTable("Asilar");
+                });
+
+            modelBuilder.Entity("VetCare.Models.Ilac", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Aciklama")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("BirimFiyat")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("IlacAdi")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("IlacTuru")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("KritikStokSeviyesi")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SonKullanmaTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StokMiktari")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Ilaclar");
+                });
+
             modelBuilder.Entity("VetCare.Models.Muayene", b =>
                 {
                     b.Property<int>("Id")
@@ -120,6 +191,48 @@ namespace VetCare_.Migrations
                     b.ToTable("Pets");
                 });
 
+            modelBuilder.Entity("VetCare.Models.StokHareketi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Aciklama")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("HareketTuru")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("IlacId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Miktar")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Tarih")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IlacId");
+
+                    b.ToTable("StokHareketleri");
+                });
+
+            modelBuilder.Entity("VetCare.Models.Asi", b =>
+                {
+                    b.HasOne("VetCare.Models.Pet", "Pet")
+                        .WithMany("Asilar")
+                        .HasForeignKey("PetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pet");
+                });
+
             modelBuilder.Entity("VetCare.Models.Muayene", b =>
                 {
                     b.HasOne("VetCare.Models.Pet", "Pet")
@@ -142,6 +255,17 @@ namespace VetCare_.Migrations
                     b.Navigation("Owner");
                 });
 
+            modelBuilder.Entity("VetCare.Models.StokHareketi", b =>
+                {
+                    b.HasOne("VetCare.Models.Ilac", "Ilac")
+                        .WithMany()
+                        .HasForeignKey("IlacId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Ilac");
+                });
+
             modelBuilder.Entity("VetCare.Models.Owner", b =>
                 {
                     b.Navigation("Pets");
@@ -149,6 +273,8 @@ namespace VetCare_.Migrations
 
             modelBuilder.Entity("VetCare.Models.Pet", b =>
                 {
+                    b.Navigation("Asilar");
+
                     b.Navigation("Muayeneler");
                 });
 #pragma warning restore 612, 618

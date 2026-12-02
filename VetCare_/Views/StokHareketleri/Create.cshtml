@@ -1,0 +1,75 @@
+﻿@model VetCare.Models.StokHareketi
+
+@{
+    ViewData["Title"] = "Yeni Stok İşlemi";
+    var ilaclar = ViewBag.Ilaclar as List<VetCare.Models.Ilac>;
+}
+
+<h2 class="mb-4">Yeni Stok İşlemi</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <form asp-controller="StokHareketleri"
+              asp-action="Create"
+              method="post">
+
+            <div class="mb-3">
+                <label asp-for="IlacId" class="form-label">İlaç Seç</label>
+                <select asp-for="IlacId" class="form-select">
+                    <option value="">İlaç seçiniz</option>
+                    @if (ilaclar != null)
+                    {
+                        foreach (var ilac in ilaclar)
+                        {
+                            <option value="@ilac.Id">
+                                @ilac.IlacAdi - Mevcut Stok: @ilac.StokMiktari
+                            </option>
+                        }
+                    }
+                </select>
+                <span asp-validation-for="IlacId" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="HareketTuru" class="form-label">İşlem Türü</label>
+                <select asp-for="HareketTuru" class="form-select">
+                    <option value="">İşlem türü seçiniz</option>
+                    <option value="Giriş">Stok Girişi</option>
+                    <option value="Çıkış">Stok Çıkışı</option>
+                </select>
+                <span asp-validation-for="HareketTuru" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Miktar" class="form-label">Miktar</label>
+                <input asp-for="Miktar" type="number" min="1" class="form-control" />
+                <span asp-validation-for="Miktar" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Tarih" class="form-label">İşlem Tarihi</label>
+                <input asp-for="Tarih" type="date"
+                       value="@DateTime.Today.ToString("yyyy-MM-dd")"
+                       class="form-control" />
+                <span asp-validation-for="Tarih" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Aciklama" class="form-label">Açıklama</label>
+                <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                İşlemi Kaydet
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Geri Dön
+            </a>
+
+        </form>
+    </div>
+</div>

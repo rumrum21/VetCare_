@@ -1,0 +1,67 @@
+﻿@model IEnumerable<VetCare.Models.StokHareketi>
+
+@{
+    ViewData["Title"] = "Stok Hareketleri";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Stok Giriş-Çıkış Takibi</h2>
+        <p class="text-muted">İlaçların stok hareketlerini görüntüleyin.</p>
+    </div>
+
+    <a asp-action="Create" class="btn btn-primary">
+        + Yeni Stok İşlemi
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>İlaç Adı</th>
+                        <th>İşlem Türü</th>
+                        <th>Miktar</th>
+                        <th>Tarih</th>
+                        <th>Açıklama</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var hareket in Model)
+                        {
+                            <tr>
+                                <td>@(hareket.Ilac?.IlacAdi ?? "İlaç bulunamadı")</td>
+                                <td>
+                                    @if (hareket.HareketTuru == "Giriş")
+                                    {
+                                        <span class="badge bg-success">Stok Girişi</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Stok Çıkışı</span>
+                                    }
+                                </td>
+                                <td>@hareket.Miktar</td>
+                                <td>@hareket.Tarih.ToString("dd.MM.yyyy")</td>
+                                <td>@hareket.Aciklama</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">
+                                Henüz stok hareketi bulunmuyor.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

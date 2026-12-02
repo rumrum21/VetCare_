@@ -1,0 +1,71 @@
+﻿@model VetCare.Models.Ilac
+
+@{
+    ViewData["Title"] = "İlaç Düzenle";
+}
+
+<h2 class="mb-4">İlaç Bilgilerini Düzenle</h2>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <form asp-controller="Ilaclar" asp-action="Edit" method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div class="mb-3">
+                <label asp-for="IlacAdi" class="form-label">İlaç Adı</label>
+                <input asp-for="IlacAdi" class="form-control" />
+                <span asp-validation-for="IlacAdi" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="IlacTuru" class="form-label">İlaç Türü</label>
+                <select asp-for="IlacTuru" class="form-select">
+                    <option value="Antibiyotik">Antibiyotik</option>
+                    <option value="Ağrı Kesici">Ağrı Kesici</option>
+                    <option value="Vitamin">Vitamin</option>
+                    <option value="Parazit İlacı">Parazit İlacı</option>
+                    <option value="Aşı">Aşı</option>
+                    <option value="Diğer">Diğer</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="StokMiktari" class="form-label">Stok Miktarı</label>
+                <input asp-for="StokMiktari" type="number" min="0" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="KritikStokSeviyesi" class="form-label">Kritik Stok Seviyesi</label>
+                <input asp-for="KritikStokSeviyesi" type="number" min="0" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="BirimFiyat" class="form-label">Birim Fiyat (₺)</label>
+                <input asp-for="BirimFiyat" type="number" min="0" step="0.01" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="SonKullanmaTarihi" class="form-label">Son Kullanma Tarihi</label>
+                <input asp-for="SonKullanmaTarihi" type="date" class="form-control" />
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Aciklama" class="form-label">Açıklama</label>
+                <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-success">
+                Değişiklikleri Kaydet
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Geri Dön
+            </a>
+
+        </form>
+    </div>
+</div>

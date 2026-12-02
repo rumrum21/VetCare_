@@ -1,0 +1,92 @@
+﻿@model IEnumerable<VetCare.Models.Ilac>
+
+@{
+    ViewData["Title"] = "İlaç ve Stok Takibi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>İlaç ve Stok Takibi</h2>
+        <p class="text-muted">Klinikte bulunan ilaçları ve stok durumlarını takip edin.</p>
+    </div>
+
+    <a asp-action="Create" class="btn btn-primary">
+        + Yeni İlaç Ekle
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>İlaç Adı</th>
+                        <th>İlaç Türü</th>
+                        <th>Stok</th>
+                        <th>Kritik Seviye</th>
+                        <th>Birim Fiyat</th>
+                        <th>Son Kullanma</th>
+                        <th>Stok Durumu</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var ilac in Model)
+                        {
+                            <tr>
+                                <td>@ilac.IlacAdi</td>
+                                <td>@ilac.IlacTuru</td>
+                                <td>@ilac.StokMiktari</td>
+                                <td>@ilac.KritikStokSeviyesi</td>
+                                <td>@ilac.BirimFiyat.ToString("N2") ₺</td>
+                                <td>
+                                    @(ilac.SonKullanmaTarihi?.ToString("dd.MM.yyyy") ?? "-")
+                                </td>
+                                <td>
+                                    @if (ilac.StokMiktari <= ilac.KritikStokSeviyesi)
+                                    {
+                                        <span class="badge bg-danger">Kritik Stok</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Yeterli Stok</span>
+                                    }
+                                </td>
+                                <td>
+                                    <a asp-action="Edit"
+                                       asp-route-id="@ilac.Id"
+                                       class="btn btn-outline-primary btn-sm">
+                                        Düzenle
+                                    </a>
+
+                                    <form asp-action="Delete"
+                                          asp-route-id="@ilac.Id"
+                                          method="post"
+                                          style="display:inline"
+                                          onsubmit="return confirm('Bu ilacı silmek istediğinize emin misiniz?');">
+
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            Sil
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted">
+                                Henüz ilaç kaydı bulunmuyor.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
