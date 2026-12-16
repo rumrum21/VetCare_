@@ -1,4 +1,4 @@
-﻿@model IEnumerable<VetCare.Models.Owner>
+﻿@model IEnumerable<VetCare.ViewModels.OwnerDetailsViewModel>
 
 @{
     ViewData["Title"] = "Hayvan Sahipleri";
@@ -10,7 +10,7 @@
         <p class="text-muted">Kayıtlı hayvan sahiplerini buradan yönetebilirsiniz.</p>
     </div>
     <form asp-controller="Owners" asp-action="Index" method="get"
-          class="d-flex gap-2 mb-3">
+              class="d-flex gap-2">
 
         <input type="text"
                name="search"
@@ -20,7 +20,6 @@
         <button type="submit" class="btn btn-primary">
             Ara
         </button>
-
     </form>
     <a asp-controller="Owners"
        asp-action="Create"
@@ -44,45 +43,43 @@
                         <th>E-posta</th>
                         <th>Adres</th>
                         <th>İşlemler</th>
-
                     </tr>
                 </thead>
 
                 <tbody>
-                    @foreach (var owner in Model)
+                    @foreach (var item in Model)
                     {
                         <tr>
-                            <td>@owner.Id</td>
-                            <td>@owner.FullName</td>
-                            <td>@owner.Phone</td>
-                            <td>@owner.Email</td>
-                            <td>@owner.Address</td>
+                            <td>@item.Owner.Id</td>
+                            <td>@item.Owner.FullName</td>
+                            <td>@item.Owner.Phone</td>
+                            <td>@item.Owner.Email</td>
+                            <td>@item.Owner.Address</td>
 
                             <td>
                                 <div class="d-flex gap-2">
 
                                     <a asp-controller="Owners"
                                        asp-action="Edit"
-                                       asp-route-id="@owner.Id"
+                                       asp-route-id="@item.Owner.Id"
                                        class="btn btn-sm btn-outline-primary">
                                         Düzenle
                                     </a>
 
                                     <form asp-controller="Owners"
                                           asp-action="Delete"
-                                          asp-route-id="@owner.Id"
+                                          asp-route-id="@item.Owner.Id"
                                           method="post"
                                           onsubmit="return confirm('Bu hayvan sahibini silmek istediğinize emin misiniz?');">
 
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                        <button type="submit"
+                                               class="btn btn-sm btn-outline-danger">
                                             Sil
                                         </button>
-
                                     </form>
 
                                 </div>
                             </td>
-
                         </tr>
                     }
                 </tbody>
