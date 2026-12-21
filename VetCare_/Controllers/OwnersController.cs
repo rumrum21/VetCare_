@@ -2,9 +2,10 @@
 using Microsoft.EntityFrameworkCore;
 using VetCare.Data;
 using VetCare.Models;
+using VetCare.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+namespace VetCare.Controllers;
 
-namespace VetCare.Controllers
-{
     public class OwnersController : Controller
     {
         private readonly VetCareDbContext _context;
@@ -26,7 +27,25 @@ namespace VetCare.Controllers
                     x.Phone.Contains(search));
             }
 
-            return View(await ownerList.ToListAsync());
+        var owners = await ownerList.ToListAsync();
+
+        var ownerDetailsList = new List<OwnerDetailsViewModel>();
+
+        foreach (var owner in owners)
+        {
+            var pets = await _context.Pets
+                .Where(x => x.OwnerId == owner.Id)
+                .ToListAsync();
+
+            var ownerDetails = new OwnerDetailsViewModel();
+
+            ownerDetails.Owner = owner;
+            ownerDetails.Pets = pets;
+
+            ownerDetailsList.Add(ownerDetails);
+        }
+
+        return View(ownerDetailsList);
         }
 
         // Yeni kayıt sayfasını açma

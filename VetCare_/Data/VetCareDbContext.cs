@@ -4,7 +4,7 @@ using VetCare.Models;
 
 namespace VetCare.Data
 {
-    public class VetCareDbContext : DbContext
+    public class VetCareDbContext : IdentityDbContext
     {
         public VetCareDbContext(DbContextOptions<VetCareDbContext> options)
             : base(options)

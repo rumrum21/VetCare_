@@ -2,7 +2,8 @@
 using Microsoft.EntityFrameworkCore;
 using VetCare.Data;
 using VetCare.Models;
-
+using QRCoder;
+using Microsoft.AspNetCore.Authorization;
 namespace VetCare.Controllers
 {
     public class PetsController : Controller

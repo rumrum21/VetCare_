@@ -4,7 +4,7 @@ using VetCare.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// MVC servisleri
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddDbContext<VetCareDbContext>(options =>
@@ -31,5 +31,5 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
-
+await IdentityDataInitializer.SeedRolesAndAdmin(app.Services);
 app.Run();

@@ -6,7 +6,7 @@ using System.Linq;
 using VetCare.Data;
 using VetCare.Models;
 using VetCare.ViewModels;
-
+using Microsoft.AspNetCore.Authorization;
 namespace VetCare.Controllers
 {
     public class HomeController : Controller

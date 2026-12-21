@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetCare.Data;
 using VetCare.Models;
-
+using Microsoft.AspNetCore.Authorization;
 namespace VetCare.Controllers
 {
     public class IlaclarController : Controller
