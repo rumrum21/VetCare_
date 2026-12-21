@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
@@ -14,6 +14,7 @@
 
         <!-- SOL MENÜ -->
         <aside class="sidebar">
+
             <div class="brand">
                 <span class="brand-icon">🐾</span>
                 <span>VetCare</span>
@@ -34,8 +35,8 @@
                    class="menu-item">
                     <span>👥</span> Hayvan Sahipleri
                 </a>
-                
-                <a asp-controller="Pets" 
+
+                <a asp-controller="Pets"
                    asp-action="Index"
                    class="menu-item">
                     <span>🐾</span> Hayvan Kayıtları
@@ -68,19 +69,23 @@
                     <small>Veteriner Otomasyonu</small>
                 </div>
             </div>
+
         </aside>
 
         <!-- ANA İÇERİK -->
         <main class="main-content">
 
             <header class="topbar">
+
                 <div>
                     <h5>Veteriner Klinik Yönetimi</h5>
                     <small>VetCare Yönetim Paneli</small>
                 </div>
 
                 <div class="user-info">
+
                     <span>👩‍⚕️</span>
+
                     <div>
                         <strong>@User.Identity?.Name</strong>
                         <small>
@@ -89,7 +94,22 @@
                               User.IsInRole("Personel") ? "Personel" : "Kullanıcı")
                         </small>
                     </div>
+
+                    <form asp-controller="Account"
+                          asp-action="Logout"
+                          method="post"
+                          class="ms-3">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            Çıkış Yap
+                        </button>
+
+                    </form>
+
                 </div>
+
             </header>
 
             <section class="page-content">
@@ -97,9 +117,12 @@
             </section>
 
         </main>
+
     </div>
 
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
     @await RenderSectionAsync("Scripts", required: false)
+
 </body>
 </html>

@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetCare.Data;
 using VetCare.Models;
@@ -6,6 +7,7 @@ using QRCoder;
 using Microsoft.AspNetCore.Authorization;
 namespace VetCare.Controllers
 {
+    [Authorize(Roles = "Admin,Veteriner,Personel")]
     public class PetsController : Controller
     {
         private readonly VetCareDbContext _context;
@@ -81,6 +83,10 @@ namespace VetCare.Controllers
                 pet.Breed = updatedPet.Breed;
                 pet.Gender = updatedPet.Gender;
                 pet.BirthDate = updatedPet.BirthDate;
+                pet.MikrocipNo = updatedPet.MikrocipNo;
+                pet.Kilo = updatedPet.Kilo;
+                pet.Alerji = updatedPet.Alerji;
+                pet.KronikHastalik = updatedPet.KronikHastalik;
                 pet.OwnerId = updatedPet.OwnerId;
 
                 await _context.SaveChangesAsync();
@@ -90,6 +96,22 @@ namespace VetCare.Controllers
 
             await LoadOwners();
             return View(updatedPet);
+        }
+
+        // Hayvan detay sayfası
+        public async Task<IActionResult> Details(int id)
+        {
+            var pet = await _context.Pets
+                .Include(x => x.Owner)
+                .Include(x => x.Muayeneler)
+                .Include(x => x.Asilar)
+                .Include(x => x.KiloKayitlari)
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            if (pet == null)
+                return NotFound();
+
+            return View("Details", pet);
         }
 
         // Hayvan silme
@@ -113,5 +135,69 @@ namespace VetCare.Controllers
         {
             ViewBag.Owners = await _context.Owners.ToListAsync();
         }
+
+        // QR kod görselini oluşturma
+
+        public async Task<IActionResult> QrCode(int id)
+        {
+            var pet = await _context.Pets.FirstOrDefaultAsync(x => x.Id == id);
+
+            if (pet == null)
+                return NotFound();
+
+            if (pet.SaglikKarnesiToken == null)
+            {
+                pet.SaglikKarnesiToken = Guid.NewGuid();
+                await _context.SaveChangesAsync();
+            }
+
+            string url = $"http://10.36.80.193:5018/Pets/SaglikKarnesi?token={pet.SaglikKarnesiToken}";
+
+            using var qrGenerator = new QRCodeGenerator();
+            using var qrCodeData = qrGenerator.CreateQrCode(url, QRCodeGenerator.ECCLevel.Q);
+
+            var qrCode = new PngByteQRCode(qrCodeData);
+            byte[] qrBytes = qrCode.GetGraphic(20);
+
+            return File(qrBytes, "image/png");
+        }
+
+
+        // QR kod okutulduğunda açılacak sağlık karnesi
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> SaglikKarnesi(Guid token)
+        {
+            var pet = await _context.Pets
+                .Include(x => x.Muayeneler)
+                .Include(x => x.Asilar)
+                .Include(x => x.KiloKayitlari)
+                .FirstOrDefaultAsync(x => x.SaglikKarnesiToken == token);
+
+            if (pet == null)
+                return NotFound();
+
+            return View("HealthCard", pet);
+        }
+        //detay karne hayvan sahibi
+        public async Task<IActionResult> Karne(int id)
+        {
+            var pet = await _context.Pets.FindAsync(id);
+
+            if (pet == null)
+                return NotFound();
+
+            if (pet.SaglikKarnesiToken == null)
+            {
+                pet.SaglikKarnesiToken = Guid.NewGuid();
+                await _context.SaveChangesAsync();
+            }
+
+            return RedirectToAction(
+                nameof(SaglikKarnesi),
+                new { token = pet.SaglikKarnesiToken }
+            );
+        }
+
     }
 }

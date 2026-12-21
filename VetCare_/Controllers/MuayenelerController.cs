@@ -6,6 +6,7 @@ using VetCare.Models;
 using Microsoft.AspNetCore.Authorization;
 namespace VetCare.Controllers
 {
+    [Authorize(Roles = "Admin,Veteriner")]
     public class MuayenelerController : Controller
     {
         private readonly VetCareDbContext _context;

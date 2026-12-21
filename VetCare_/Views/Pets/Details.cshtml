@@ -1,0 +1,320 @@
+﻿@using System.Linq
+@model VetCare.Models.Pet
+
+@{
+    ViewData["Title"] = "Dijital Pet Sağlık Karnesi";
+
+    var kiloKayitlari = Model.KiloKayitlari?
+        .OrderByDescending(x => x.Tarih)
+        .ToList() ?? new List<VetCare.Models.PetKiloKaydi>();
+}
+
+<div class="mb-4 d-flex justify-content-between align-items-center">
+    <div>
+        <h2>Dijital Pet Sağlık Karnesi 🐾</h2>
+        <p class="text-muted">Hayvanın sağlık bilgileri ve geçmiş kayıtları.</p>
+    </div>
+
+    <a asp-controller="Pets" asp-action="Index"
+       class="btn btn-outline-secondary">Geri Dön</a>
+</div>
+
+<!-- Hayvan Bilgileri -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="rounded-circle bg-primary-subtle p-3">
+                <span style="font-size:35px;">🐶</span>
+            </div>
+
+            <div>
+                <h3 class="mb-1">@Model.Name</h3>
+                <span class="text-muted">@Model.Species - @Model.Breed</span>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <small class="text-muted">Cinsiyet</small>
+                <div class="fw-semibold">@Model.Gender</div>
+            </div>
+
+            <div class="col-md-4">
+                <small class="text-muted">Doğum Tarihi</small>
+                <div class="fw-semibold">
+                    @(Model.BirthDate?.ToString("dd.MM.yyyy") ?? "Belirtilmemiş")
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <small class="text-muted">Hayvan Sahibi</small>
+                <div class="fw-semibold">
+                    @(Model.Owner?.FullName ?? "Belirtilmemiş")
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <small class="text-muted">Mikroçip Numarası</small>
+                <div class="fw-semibold">
+                    @(string.IsNullOrWhiteSpace(Model.MikrocipNo) ? "Yok" : Model.MikrocipNo)
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <small class="text-muted">Güncel Kilo</small>
+                <div class="fw-semibold">
+                    @(Model.Kilo.HasValue ? Model.Kilo.Value.ToString("0.00") + " kg" : "Belirtilmemiş")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Alerji ve Kronik Hastalık -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h5>⚠️ Alerji Bilgileri</h5>
+                <p class="text-muted mb-0">
+                    @(string.IsNullOrWhiteSpace(Model.Alerji) ? "Kayıtlı alerji bilgisi bulunmuyor." : Model.Alerji)
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+                <h5>🩺 Kronik Hastalıklar</h5>
+                <p class="text-muted mb-0">
+                    @(string.IsNullOrWhiteSpace(Model.KronikHastalik) ? "Kayıtlı kronik hastalık bulunmuyor." : Model.KronikHastalik)
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- QR Kod -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4 text-center">
+        <h5 class="mb-3">📱 Dijital Sağlık Karnesi QR Kodu</h5>
+
+        <p class="text-muted">
+            Bu QR kodu okutarak @Model.Name adlı hayvanın sağlık karnesine ulaşabilirsiniz.
+        </p>
+
+        <img src="@Url.Action("QrCode", "Pets", new { id = Model.Id })"
+             alt="Sağlık Karnesi QR Kodu"
+             style="width:200px; height:200px;" />
+
+        <div class="mt-3">
+            <a href="@Url.Action("QrCode", "Pets", new { id = Model.Id })"
+               download="@($"VetCare-QR-{Model.Id}.png")"
+               class="btn btn-outline-primary">
+                QR Kodunu İndir
+            </a>
+        </div>
+    </div>
+</div>
+<!-- Yeni Kilo Kaydı -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h5 class="mb-3">⚖️ Yeni Kilo Kaydı Ekle</h5>
+
+        @if (TempData["Basarili"] != null)
+        {
+            <div class="alert alert-success">@TempData["Basarili"]</div>
+        }
+
+        @if (TempData["Hata"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Hata"]</div>
+        }
+
+        <form asp-controller="PetKiloKayitlari"
+              asp-action="Ekle" method="post">
+
+            <input type="hidden" name="petId" value="@Model.Id" />
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Kilo (kg)</label>
+                    <input type="number" name="kilo"
+                           class="form-control"
+                           step="0.01" min="0.01" max="999.99"
+                           placeholder="Örn: 4.50" required />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Ölçüm Tarihi</label>
+                    <input type="date" name="tarih"
+                           class="form-control"
+                           value="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           required />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Açıklama</label>
+                    <input type="text" name="aciklama"
+                           class="form-control"
+                           placeholder="İsteğe bağlı açıklama" />
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        Kilo Kaydet
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Kilo Geçmişi -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h5 class="mb-3">📋 Kilo Geçmişi</h5>
+
+        @if (kiloKayitlari.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Kilo</th>
+                            <th>Açıklama</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var kayit in kiloKayitlari)
+                        {
+                            <tr>
+                                <td>@kayit.Tarih.ToString("dd.MM.yyyy")</td>
+                                <td class="fw-semibold">
+                                    @kayit.Kilo.ToString("0.00") kg
+                                </td>
+                                <td>
+                                    @(string.IsNullOrWhiteSpace(kayit.Aciklama) ? "-" : kayit.Aciklama)
+                                </td>
+                                <td>
+                                    <form asp-controller="PetKiloKayitlari"
+                                          asp-action="Sil"
+                                          asp-route-id="@kayit.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Bu kilo kaydını silmek istediğinize emin misiniz?');">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger">
+                                            Sil
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted mb-0">
+                Henüz kilo geçmişi bulunmuyor.
+            </p>
+        }
+    </div>
+</div>
+
+<!-- Muayene Geçmişi -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h5 class="mb-3">🩺 Muayene Geçmişi</h5>
+
+        @if (Model.Muayeneler != null && Model.Muayeneler.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Tarih</th>
+                            <th>Yapılan İşlem</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var muayene in Model.Muayeneler.OrderByDescending(x => x.MuayeneTarihi))
+                        {
+                            <tr>
+                                <td>@muayene.MuayeneTarihi.ToString("dd.MM.yyyy")</td>
+                                <td>@muayene.YapilanIslem</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted mb-0">
+                Henüz muayene kaydı bulunmuyor.
+            </p>
+        }
+    </div>
+</div>
+
+<!-- Aşı Geçmişi -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h5 class="mb-3">💉 Aşı Geçmişi</h5>
+
+        @if (Model.Asilar != null && Model.Asilar.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Aşı Adı</th>
+                            <th>Aşı Tarihi</th>
+                            <th>Sonraki Aşı Tarihi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var asi in Model.Asilar.OrderByDescending(x => x.AsiTarihi))
+                        {
+                            <tr>
+                                <td>@asi.AsiAdi</td>
+                                <td>@asi.AsiTarihi.ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    @(asi.SonrakiAsiTarihi?.ToString("dd.MM.yyyy") ?? "Belirtilmemiş")
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted mb-0">
+                Henüz aşı kaydı bulunmuyor.
+            </p>
+        }
+    </div>
+</div>
+
+<!-- Alt Butonlar -->
+<div class="d-flex gap-2 mb-4">
+    <a asp-controller="Pets" asp-action="Edit"
+       asp-route-id="@Model.Id" class="btn btn-primary">
+        Bilgileri Düzenle
+    </a>
+
+    <a asp-controller="Pets" asp-action="Index"
+       class="btn btn-outline-secondary">
+        Hayvan Listesine Dön
+    </a>
+</div>

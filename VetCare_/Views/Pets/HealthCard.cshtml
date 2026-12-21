@@ -1,0 +1,201 @@
+﻿@using System.Linq
+@model VetCare.Models.Pet
+
+@{
+    ViewData["Title"] = "Dijital Sağlık Karnesi";
+
+    var kiloKayitlari = Model.KiloKayitlari?
+        .OrderByDescending(x => x.Tarih)
+        .ToList() ?? new List<VetCare.Models.PetKiloKaydi>();
+
+    var muayeneler = Model.Muayeneler?
+        .OrderByDescending(x => x.MuayeneTarihi)
+        .ToList() ?? new List<VetCare.Models.Muayene>();
+
+    var asilar = Model.Asilar?
+        .OrderByDescending(x => x.AsiTarihi)
+        .ToList() ?? new List<VetCare.Models.Asi>();
+}
+
+<div class="container py-4">
+
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">🐾 VetCare</h2>
+        <p class="text-muted">Dijital Pet Sağlık Karnesi</p>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <div class="text-center mb-4">
+                <div style="font-size:55px;">🐶</div>
+                <h2 class="fw-bold">@Model.Name</h2>
+                <span class="badge bg-primary">@Model.Species</span>
+            </div>
+
+            <h5 class="fw-bold mb-3">Temel Bilgiler</h5>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <strong>Hayvan Adı:</strong>
+                    <p>@Model.Name</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Tür:</strong>
+                    <p>@Model.Species</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Irk:</strong>
+                    <p>@(Model.Breed ?? "-")</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Cinsiyet:</strong>
+                    <p>@(Model.Gender ?? "-")</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Doğum Tarihi:</strong>
+                    <p>@(Model.BirthDate?.ToString("dd.MM.yyyy") ?? "-")</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Mikroçip No:</strong>
+                    <p>@(Model.MikrocipNo ?? "-")</p>
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Güncel Kilo:</strong>
+                    <p>@(Model.Kilo?.ToString("0.00") ?? "-") kg</p>
+                </div>
+            </div>
+
+            <hr />
+
+            <h5 class="fw-bold mb-3">Sağlık Bilgileri</h5>
+
+            <div class="mb-3">
+                <strong>Alerjiler:</strong>
+                <p>@(string.IsNullOrWhiteSpace(Model.Alerji) ? "Kayıt bulunmuyor." : Model.Alerji)</p>
+            </div>
+
+            <div>
+                <strong>Kronik Hastalıklar:</strong>
+                <p>@(string.IsNullOrWhiteSpace(Model.KronikHastalik) ? "Kayıt bulunmuyor." : Model.KronikHastalik)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Kilo Geçmişi -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">⚖️ Kilo Geçmişi</h5>
+
+            @if (kiloKayitlari.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Kilo</th>
+                                <th>Açıklama</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var kayit in kiloKayitlari)
+                            {
+                                <tr>
+                                    <td>@kayit.Tarih.ToString("dd.MM.yyyy")</td>
+                                    <td>@kayit.Kilo.ToString("0.00") kg</td>
+                                    <td>@(kayit.Aciklama ?? "-")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">Henüz kilo kaydı bulunmuyor.</p>
+            }
+        </div>
+    </div>
+
+    <!-- Muayene Geçmişi -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">🩺 Muayene Geçmişi</h5>
+
+            @if (muayeneler.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Yapılan İşlem</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var muayene in muayeneler)
+                            {
+                                <tr>
+                                    <td>@muayene.MuayeneTarihi.ToString("dd.MM.yyyy")</td>
+                                    <td>@muayene.YapilanIslem</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">Henüz muayene kaydı bulunmuyor.</p>
+            }
+        </div>
+    </div>
+
+    <!-- Aşı Geçmişi -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">💉 Aşı Geçmişi</h5>
+
+            @if (asilar.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Aşı Adı</th>
+                                <th>Aşı Tarihi</th>
+                                <th>Sonraki Aşı Tarihi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var asi in asilar)
+                            {
+                                <tr>
+                                    <td>@asi.AsiAdi</td>
+                                    <td>@asi.AsiTarihi.ToString("dd.MM.yyyy")</td>
+                                    <td>@(asi.SonrakiAsiTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">Henüz aşı kaydı bulunmuyor.</p>
+            }
+        </div>
+    </div>
+
+    <div class="text-center text-muted mt-4">
+        <small>Bu dijital sağlık karnesi VetCare sistemi tarafından oluşturulmuştur.</small>
+    </div>
+
+</div>

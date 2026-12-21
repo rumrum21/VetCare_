@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace VetCare.Controllers
 {
+    [Authorize(Roles = "Admin,Veteriner")]
     public class AsilarController : Controller
     {
         private readonly VetCareDbContext _context;

@@ -48,25 +48,38 @@
                             <td>
                                 @(pet.Owner?.FullName ?? "Sahip bulunamadı")
                             </td>
-                            <td>
-                                <a asp-controller="Pets"
-                                   asp-action="Edit"
-                                   asp-route-id="@pet.Id"
-                                       class="btn btn-sm btn-outline-primary">
-                                    Düzenle
-                                </a>
 
-                                <form asp-controller="Pets"
-                                      asp-action="Delete"
-                                      asp-route-id="@pet.Id"
-                                      method="post"
-                                      class="d-inline"
-                                      onsubmit="return confirm('Bu hayvan kaydını silmek istediğinize emin misiniz?');">
-                                    <button type="submit"
-                                            class="btn btn-sm btn-outline-danger">
-                                        Sil
-                                    </button>
-                                </form>
+                            <td>
+                                <div class="d-flex gap-1">
+
+                                    <a asp-controller="Pets"
+                                       asp-action="Details"
+                                       asp-route-id="@pet.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> Detay
+                                    </a>
+
+                                    <a asp-controller="Pets"
+                                       asp-action="Edit"
+                                       asp-route-id="@pet.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Düzenle
+                                    </a>
+
+                                    <form asp-controller="Pets"
+                                          asp-action="Delete"
+                                          asp-route-id="@pet.Id"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Bu hayvan kaydını silmek istediğinize emin misiniz?');">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger">
+                                            Sil
+                                        </button>
+                                    </form>
+
+                                </div>
                             </td>
                         </tr>
                     }
