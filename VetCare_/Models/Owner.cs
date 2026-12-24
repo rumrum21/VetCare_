@@ -6,7 +6,7 @@ namespace VetCare.Models
     public class Owner
     {
         public int Id { get; set; }
-
+        public string? IdentityUserId { get; set; }
         [Required(ErrorMessage = "Ad soyad alanı zorunludur.")]
         [StringLength(100, ErrorMessage = "Ad soyad en fazla 100 karakter olabilir.")]
         public string FullName { get; set; } = string.Empty;

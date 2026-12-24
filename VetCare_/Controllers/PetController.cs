@@ -1,13 +1,15 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 using VetCare.Data;
 using VetCare.Models;
 using QRCoder;
-using Microsoft.AspNetCore.Authorization;
+
 namespace VetCare.Controllers
 {
-    [Authorize(Roles = "Admin,Veteriner,Personel")]
+    [Authorize]
     public class PetsController : Controller
     {
         private readonly VetCareDbContext _context;
@@ -17,7 +19,8 @@ namespace VetCare.Controllers
             _context = context;
         }
 
-        // Hayvanları listeleme
+        // Hayvanları listeleme: Sadece Admin ve Veteriner
+        [Authorize(Roles = "Admin,Veteriner")]
         public async Task<IActionResult> Index()
         {
             var pets = await _context.Pets
@@ -28,6 +31,7 @@ namespace VetCare.Controllers
         }
 
         // Yeni hayvan ekleme sayfası
+        [Authorize(Roles = "Admin,Veteriner")]
         public async Task<IActionResult> Create()
         {
             await LoadOwners();
@@ -37,6 +41,7 @@ namespace VetCare.Controllers
         // Yeni hayvanı kaydetme
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Veteriner")]
         public async Task<IActionResult> Create(Pet pet)
         {
             if (ModelState.IsValid)
@@ -52,6 +57,7 @@ namespace VetCare.Controllers
         }
 
         // Düzenleme sayfası
+        [Authorize(Roles = "Admin,Veteriner")]
         public async Task<IActionResult> Edit(int id)
         {
             var pet = await _context.Pets.FindAsync(id);
@@ -66,6 +72,7 @@ namespace VetCare.Controllers
         // Düzenlenen hayvanı kaydetme
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Veteriner")]
         public async Task<IActionResult> Edit(int id, Pet updatedPet)
         {
             if (id != updatedPet.Id)
@@ -99,6 +106,7 @@ namespace VetCare.Controllers
         }
 
         // Hayvan detay sayfası
+        [Authorize(Roles = "Admin,Veteriner,HayvanSahibi")]
         public async Task<IActionResult> Details(int id)
         {
             var pet = await _context.Pets
@@ -111,12 +119,16 @@ namespace VetCare.Controllers
             if (pet == null)
                 return NotFound();
 
+            if (!CanAccessPet(pet))
+                return Forbid();
+
             return View("Details", pet);
         }
 
         // Hayvan silme
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Veteriner")]
         public async Task<IActionResult> Delete(int id)
         {
             var pet = await _context.Pets.FindAsync(id);
@@ -137,13 +149,18 @@ namespace VetCare.Controllers
         }
 
         // QR kod görselini oluşturma
-
+        [Authorize(Roles = "Admin,Veteriner,HayvanSahibi")]
         public async Task<IActionResult> QrCode(int id)
         {
-            var pet = await _context.Pets.FirstOrDefaultAsync(x => x.Id == id);
+            var pet = await _context.Pets
+                .Include(x => x.Owner)
+                .FirstOrDefaultAsync(x => x.Id == id);
 
             if (pet == null)
                 return NotFound();
+
+            if (!CanAccessPet(pet))
+                return Forbid();
 
             if (pet.SaglikKarnesiToken == null)
             {
@@ -154,14 +171,16 @@ namespace VetCare.Controllers
             string url = $"http://10.36.80.193:5018/Pets/SaglikKarnesi?token={pet.SaglikKarnesiToken}";
 
             using var qrGenerator = new QRCodeGenerator();
-            using var qrCodeData = qrGenerator.CreateQrCode(url, QRCodeGenerator.ECCLevel.Q);
+            using var qrCodeData = qrGenerator.CreateQrCode(
+                url,
+                QRCodeGenerator.ECCLevel.Q
+            );
 
             var qrCode = new PngByteQRCode(qrCodeData);
             byte[] qrBytes = qrCode.GetGraphic(20);
 
             return File(qrBytes, "image/png");
         }
-
 
         // QR kod okutulduğunda açılacak sağlık karnesi
         [HttpGet]
@@ -179,13 +198,20 @@ namespace VetCare.Controllers
 
             return View("HealthCard", pet);
         }
-        //detay karne hayvan sahibi
+
+        // Hayvan sahibinin sağlık karnesine yönlendirilmesi
+        [Authorize(Roles = "Admin,Veteriner,HayvanSahibi")]
         public async Task<IActionResult> Karne(int id)
         {
-            var pet = await _context.Pets.FindAsync(id);
+            var pet = await _context.Pets
+                .Include(x => x.Owner)
+                .FirstOrDefaultAsync(x => x.Id == id);
 
             if (pet == null)
                 return NotFound();
+
+            if (!CanAccessPet(pet))
+                return Forbid();
 
             if (pet.SaglikKarnesiToken == null)
             {
@@ -199,5 +225,17 @@ namespace VetCare.Controllers
             );
         }
 
+        // Hayvan sahibinin yalnızca kendi hayvanına erişmesini kontrol eder
+        private bool CanAccessPet(Pet pet)
+        {
+            if (!User.IsInRole("HayvanSahibi"))
+                return true;
+
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            return !string.IsNullOrEmpty(userId)
+                && pet.Owner != null
+                && pet.Owner.IdentityUserId == userId;
+        }
     }
 }

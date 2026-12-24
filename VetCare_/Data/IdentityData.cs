@@ -16,7 +16,7 @@ namespace VetCare_.Data
             var userManager = scope.ServiceProvider
                 .GetRequiredService<UserManager<IdentityUser>>();
 
-            string[] roles = { "Admin", "Veteriner", "Personel" };
+            string[] roles = { "Admin", "Veteriner", "HayvanSahibi" };
 
             foreach (var role in roles)
             {

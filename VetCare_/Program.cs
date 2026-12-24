@@ -17,20 +17,27 @@ builder.Services.AddDbContext<VetCareDbContext>(options =>
 // Identity kullanıcı ve rol sistemi
 builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
 {
+    // Şifre ayarları
     options.Password.RequiredLength = 6;
     options.Password.RequireDigit = true;
     options.Password.RequireUppercase = false;
     options.Password.RequireLowercase = false;
     options.Password.RequireNonAlphanumeric = false;
+
+    // Türkçe karakterli kullanıcı adları
+    options.User.AllowedUserNameCharacters =
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+ğüşöçıİĞÜŞÖÇ";
 })
 .AddEntityFrameworkStores<VetCareDbContext>()
 .AddDefaultTokenProviders();
 
-// Giriş yapılmamış kullanıcıların yönlendirileceği sayfa
+// Giriş ve oturum ayarları
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
     options.AccessDeniedPath = "/Account/AccessDenied";
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+    options.SlidingExpiration = false;
 });
 
 var app = builder.Build();
@@ -54,5 +61,8 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+// Admin ve rollerin oluşturulması
 await IdentityDataInitializer.SeedRolesAndAdmin(app.Services);
+
 app.Run();

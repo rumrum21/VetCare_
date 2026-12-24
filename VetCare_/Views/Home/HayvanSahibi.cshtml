@@ -1,0 +1,141 @@
+﻿@model IEnumerable<VetCare.Models.Pet>
+
+@{
+    ViewData["Title"] = "Hayvan Sahibi Paneli";
+
+    var hayvanlar = Model?.ToList() ?? new List<VetCare.Models.Pet>();
+    var toplamMuayene = hayvanlar.Sum(x => x.Muayeneler?.Count ?? 0);
+    var toplamAsi = hayvanlar.Sum(x => x.Asilar?.Count ?? 0);
+}
+
+<div class="welcome-section">
+    <div>
+        <h2>Hoş Geldiniz! 🐾</h2>
+        <p>
+            Sevimli dostlarınızın sağlık bilgilerini ve geçmiş kayıtlarını
+            buradan takip edebilirsiniz.
+        </p>
+    </div>
+    <div class="welcome-icon">🐶 🐱</div>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon turquoise-icon">🐾</div>
+        <div>
+            <p>Hayvanlarım</p>
+            <h3>@hayvanlar.Count</h3>
+            <small>Kayıtlı dostlarım</small>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple-icon">🩺</div>
+        <div>
+            <p>Muayenelerim</p>
+            <h3>@toplamMuayene</h3>
+            <small>Toplam muayene kaydı</small>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon pink-icon">💉</div>
+        <div>
+            <p>Aşı Kayıtlarım</p>
+            <h3>@toplamAsi</h3>
+            <small>Toplam aşı kaydı</small>
+        </div>
+    </div>
+
+</div>
+
+<div class="dashboard-card mt-4">
+
+    <div class="card-heading">
+        <h4>🐾 Hayvanlarım</h4>
+        <span>Dostlarınızın sağlık bilgileri</span>
+    </div>
+
+    @if (hayvanlar.Any())
+    {
+        <div class="row g-3">
+
+            @foreach (var pet in hayvanlar)
+            {
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="card shadow-sm h-100">
+
+                        <div class="card-body">
+
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="stat-icon turquoise-icon me-3">
+                                    🐾
+                                </div>
+
+                                <div>
+                                    <h5 class="mb-1">@pet.Name</h5>
+                                    <small class="text-muted">
+                                        @pet.Species
+                                        @if (!string.IsNullOrWhiteSpace(pet.Breed))
+                                        {
+                                            <span> - @pet.Breed</span>
+                                        }
+                                    </small>
+                                </div>
+                            </div>
+
+                            <hr />
+
+                            <p class="mb-2">
+                                <strong>Cinsiyet:</strong> @pet.Gender
+                            </p>
+
+                            <p class="mb-2">
+                                <strong>Kilo:</strong>
+                                @(pet.Kilo.HasValue ? pet.Kilo.Value.ToString("0.##") + " kg" : "Bilgi yok")
+                            </p>
+
+                            <p class="mb-2">
+                                <strong>Muayene:</strong>
+                                @(pet.Muayeneler?.Count ?? 0)
+                            </p>
+
+                            <p class="mb-3">
+                                <strong>Aşı:</strong>
+                                @(pet.Asilar?.Count ?? 0)
+                            </p>
+
+                            <a asp-controller="Pets"
+                               asp-action="Details"
+                               asp-route-id="@pet.Id"
+                               class="btn btn-primary w-100">
+                                Dijital Sağlık Karnesini Görüntüle
+                            </a>
+
+                        </div>
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+
+            <div style="font-size: 55px;">🐶 🐱</div>
+
+            <h5 class="mt-3">Henüz kayıtlı hayvanınız bulunmuyor.</h5>
+
+            <p class="text-muted">
+                Hayvanınızın klinik kaydı oluşturulduğunda
+                burada görüntüleyebilirsiniz.
+            </p>
+
+        </div>
+    }
+
+</div>

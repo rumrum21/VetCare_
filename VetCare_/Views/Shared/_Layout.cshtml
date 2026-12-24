@@ -22,6 +22,7 @@
 
             <div class="menu-title">ANA MENÜ</div>
 
+            
             <nav class="menu">
 
                 <a asp-controller="Home"
@@ -30,37 +31,55 @@
                     <span>🏠</span> Anasayfa
                 </a>
 
-                <a asp-controller="Owners"
-                   asp-action="Index"
-                   class="menu-item">
-                    <span>👥</span> Hayvan Sahipleri
-                </a>
+                @if (User.IsInRole("Admin") ||
+                     User.IsInRole("Veteriner") )
+                {
+                    <a asp-controller="Owners"
+                       asp-action="Index"
+                       class="menu-item">
+                        <span>👥</span> Hayvan Sahipleri
+                    </a>
 
-                <a asp-controller="Pets"
-                   asp-action="Index"
-                   class="menu-item">
-                    <span>🐾</span> Hayvan Kayıtları
-                </a>
+                    <a asp-controller="Pets"
+                       asp-action="Index"
+                       class="menu-item">
+                        <span>🐾</span> Hayvan Kayıtları
+                    </a>
+                }
 
-                <a asp-controller="Muayeneler"
-                   asp-action="Index"
-                   class="menu-item">
-                    <span>🩺</span> Muayeneler
-                </a>
+                @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                {
+                    <a asp-controller="Muayeneler"
+                       asp-action="Index"
+                       class="menu-item">
+                        <span>🩺</span> Muayeneler
+                    </a>
 
-                <a asp-controller="Asilar"
-                   asp-action="Index"
-                   class="menu-item">
-                    <span>💉</span> Aşı Takibi
-                </a>
-
-                <a asp-controller="Ilaclar"
-                   asp-action="Index"
-                   class="menu-item">
-                    <span>💊</span> İlaç ve Stok
-                </a>
+                    <a asp-controller="Asilar"
+                       asp-action="Index"
+                       class="menu-item">
+                        <span>💉</span> Aşı Takibi
+                    </a>
+                }
+                @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                {
+                       <a asp-controller="Ilaclar"
+                       asp-action="Index"
+                       class="menu-item">
+                        <span>💊</span> İlaç ve Stok
+                    </a>
+                }
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Users"
+                       asp-action="Index"
+                       class="menu-item">
+                        <span>👥</span> Kullanıcı Yönetimi
+                    </a>
+                }
 
             </nav>
+
 
             <div class="sidebar-footer">
                 <span>🐾</span>
@@ -91,7 +110,7 @@
                         <small>
                             @(User.IsInRole("Admin") ? "Admin" :
                               User.IsInRole("Veteriner") ? "Veteriner" :
-                              User.IsInRole("Personel") ? "Personel" : "Kullanıcı")
+                              User.IsInRole("HayvanSahibi") ? "HayvanSahibi" : "Kullanıcı")
                         </small>
                     </div>
 

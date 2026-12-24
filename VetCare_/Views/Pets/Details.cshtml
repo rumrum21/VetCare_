@@ -14,9 +14,16 @@
         <h2>Dijital Pet Sağlık Karnesi 🐾</h2>
         <p class="text-muted">Hayvanın sağlık bilgileri ve geçmiş kayıtları.</p>
     </div>
-
-    <a asp-controller="Pets" asp-action="Index"
-       class="btn btn-outline-secondary">Geri Dön</a>
+    @if (User.IsInRole("HayvanSahibi"))
+    {
+        <a asp-controller="Home" asp-action="HayvanSahibi"
+           class="btn btn-outline-secondary">Geri Dön</a>
+    }
+    else
+    {
+        <a asp-controller="Pets" asp-action="Index"
+           class="btn btn-outline-secondary">Geri Dön</a>
+    }
 </div>
 
 <!-- Hayvan Bilgileri -->
@@ -118,58 +125,58 @@
     </div>
 </div>
 <!-- Yeni Kilo Kaydı -->
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-body p-4">
+
         <h5 class="mb-3">⚖️ Yeni Kilo Kaydı Ekle</h5>
 
-        @if (TempData["Basarili"] != null)
+        @if (!User.IsInRole("HayvanSahibi"))
         {
-            <div class="alert alert-success">@TempData["Basarili"]</div>
+            @if (TempData["Basarili"] != null)
+            {
+                <div class="alert alert-success">@TempData["Basarili"]</div>
+            }
+
+            @if (TempData["Hata"] != null)
+            {
+                <div class="alert alert-danger">@TempData["Hata"]</div>
+            }
+
+            <form asp-controller="PetKiloKayitlari"
+                  asp-action="Ekle" method="post">
+
+                <input type="hidden" name="petId" value="@Model.Id" />
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Kilo (kg)</label>
+                        <input type="number" name="kilo"
+                               class="form-control"
+                               step="0.01" min="0.01" max="999.99"
+                               placeholder="Örn: 4.50" required />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Ölçüm Tarihi</label>
+                        <input type="date" name="tarih"
+                               class="form-control"
+                               value="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               required />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Açıklama</label>
+                        <input type="text" name="aciklama"
+                               class="form-control"
+                               placeholder="İsteğe bağlı açıklama" />
+                    </div>
+
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            Kilo Kaydet
+                        </button>
+                    </div>
+                </div>
+            </form>
         }
-
-        @if (TempData["Hata"] != null)
-        {
-            <div class="alert alert-danger">@TempData["Hata"]</div>
-        }
-
-        <form asp-controller="PetKiloKayitlari"
-              asp-action="Ekle" method="post">
-
-            <input type="hidden" name="petId" value="@Model.Id" />
-
-            <div class="row g-3">
-                <div class="col-md-4">
-                    <label class="form-label">Kilo (kg)</label>
-                    <input type="number" name="kilo"
-                           class="form-control"
-                           step="0.01" min="0.01" max="999.99"
-                           placeholder="Örn: 4.50" required />
-                </div>
-
-                <div class="col-md-4">
-                    <label class="form-label">Ölçüm Tarihi</label>
-                    <input type="date" name="tarih"
-                           class="form-control"
-                           value="@DateTime.Today.ToString("yyyy-MM-dd")"
-                           required />
-                </div>
-
-                <div class="col-md-4">
-                    <label class="form-label">Açıklama</label>
-                    <input type="text" name="aciklama"
-                           class="form-control"
-                           placeholder="İsteğe bağlı açıklama" />
-                </div>
-
-                <div class="col-12">
-                    <button type="submit" class="btn btn-primary">
-                        Kilo Kaydet
-                    </button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
 
 <!-- Kilo Geçmişi -->
 <div class="card border-0 shadow-sm mb-4">
@@ -185,7 +192,10 @@
                             <th>Tarih</th>
                             <th>Kilo</th>
                             <th>Açıklama</th>
-                            <th>İşlem</th>
+                            @if (!User.IsInRole("HayvanSahibi"))
+                            {
+                                <th>İşlem</th>
+                            }
                         </tr>
                     </thead>
 
@@ -200,19 +210,21 @@
                                 <td>
                                     @(string.IsNullOrWhiteSpace(kayit.Aciklama) ? "-" : kayit.Aciklama)
                                 </td>
-                                <td>
-                                    <form asp-controller="PetKiloKayitlari"
-                                          asp-action="Sil"
-                                          asp-route-id="@kayit.Id"
-                                          method="post"
-                                          onsubmit="return confirm('Bu kilo kaydını silmek istediğinize emin misiniz?');">
+                                @if (!User.IsInRole("HayvanSahibi"))
+                                {
+                                    <td>
+                                        <form asp-controller="PetKiloKayitlari"
+                                              asp-action="Sil"
+                                              asp-route-id="@kayit.Id"
+                                              method="post"
+                                              onsubmit="return confirm('Bu kilo kaydını silmek istediğinize emin misiniz?');">
 
-                                        <button type="submit"
-                                                class="btn btn-sm btn-outline-danger">
-                                            Sil
-                                        </button>
-                                    </form>
-                                </td>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                Sil
+                                            </button>
+                                        </form>
+                                    </td>
+                                }
                             </tr>
                         }
                     </tbody>
@@ -305,16 +317,27 @@
         }
     </div>
 </div>
-
 <!-- Alt Butonlar -->
 <div class="d-flex gap-2 mb-4">
-    <a asp-controller="Pets" asp-action="Edit"
-       asp-route-id="@Model.Id" class="btn btn-primary">
-        Bilgileri Düzenle
-    </a>
 
-    <a asp-controller="Pets" asp-action="Index"
-       class="btn btn-outline-secondary">
-        Hayvan Listesine Dön
-    </a>
+    @if (!User.IsInRole("HayvanSahibi"))
+    {
+        <a asp-controller="Pets" asp-action="Edit"
+           asp-route-id="@Model.Id" class="btn btn-primary">
+            Bilgileri Düzenle
+        </a>
+
+        <a asp-controller="Pets" asp-action="Index"
+           class="btn btn-outline-secondary">
+            Hayvan Listesine Dön
+        </a>
+    }
+    else
+    {
+        <a asp-controller="Home" asp-action="HayvanSahibi"
+           class="btn btn-outline-secondary">
+            Panelime Dön
+        </a>
+    }
+
 </div>
