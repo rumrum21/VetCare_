@@ -39,7 +39,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.SlidingExpiration = false;
 });
-
+builder.Services.AddHostedService<VetCare_.Services.AsiHatirlatmaServisi>();
 var app = builder.Build();
 
 // Hata yönetimi

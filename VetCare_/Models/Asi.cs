@@ -19,7 +19,7 @@ namespace VetCare.Models
         public DateTime AsiTarihi { get; set; }
 
         public DateTime? SonrakiAsiTarihi { get; set; }
-
+        public DateTime? HatirlatilanTarih { get; set; }
         public string? Veteriner { get; set; }
 
         public string? Aciklama { get; set; }

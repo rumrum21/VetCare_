@@ -111,7 +111,7 @@ namespace VetCare.Controllers
         {
             var pet = await _context.Pets
                 .Include(x => x.Owner)
-                .Include(x => x.Muayeneler)
+              .Include(x => x.Muayeneler.Where(m => m.Durum == RandevuDurumu.Tamamlandi))
                 .Include(x => x.Asilar)
                 .Include(x => x.KiloKayitlari)
                 .FirstOrDefaultAsync(x => x.Id == id);
@@ -188,7 +188,7 @@ namespace VetCare.Controllers
         public async Task<IActionResult> SaglikKarnesi(Guid token)
         {
             var pet = await _context.Pets
-                .Include(x => x.Muayeneler)
+                .Include(x => x.Muayeneler.Where(m => m.Durum == RandevuDurumu.Tamamlandi))
                 .Include(x => x.Asilar)
                 .Include(x => x.KiloKayitlari)
                 .FirstOrDefaultAsync(x => x.SaglikKarnesiToken == token);

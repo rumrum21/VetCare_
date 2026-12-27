@@ -16,7 +16,15 @@
         .OrderByDescending(x => x.AsiTarihi)
         .ToList() ?? new List<VetCare.Models.Asi>();
 }
-
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - VetCare</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body class="bg-light">
 <div class="container py-4">
 
     <div class="text-center mb-4">
@@ -199,3 +207,5 @@
     </div>
 
 </div>
+</body>
+</html>

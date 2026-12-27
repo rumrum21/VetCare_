@@ -91,7 +91,7 @@ namespace VetCare.Controllers
 
             var hayvanlar = _context.Pets
                 .Include(x => x.Owner)
-                .Include(x => x.Muayeneler)
+               .Include(x => x.Muayeneler.Where(m => m.Durum == RandevuDurumu.Tamamlandi))
                 .Include(x => x.Asilar)
                 .Include(x => x.KiloKayitlari)
                 .Where(x => x.Owner != null &&

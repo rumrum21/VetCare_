@@ -68,10 +68,17 @@
                             <span asp-validation-for="MuayeneSaati"
                                   class="text-danger"></span>
                         </div>
-
+                        <div class="mb-3">
+                            <label asp-for="Durum" class="form-label">Durum</label>
+                            <select asp-for="Durum" class="form-select">
+                                <option value="Bekliyor">Bekliyor</option>
+                                <option value="Tamamlandi">Tamamlandı</option>
+                                <option value="Iptal">İptal</option>
+                            </select>
+                        </div>
                         <div class="mb-3">
                             <label asp-for="YapilanIslem" class="form-label">
-                                Yapılan İşlem
+                                Randevu Nedeni / Yapılan İşlem
                             </label>
 
                             <textarea asp-for="YapilanIslem"
