@@ -10,9 +10,14 @@
         <p class="text-muted">Klinikte bulunan ilaçları ve stok durumlarını takip edin.</p>
     </div>
 
-    <a asp-action="Create" class="btn btn-primary">
-        + Yeni İlaç Ekle
-    </a>
+    <div class="d-flex gap-2">
+        <a asp-controller="StokHareketleri" asp-action="Index" class="btn btn-outline-primary">
+            📦 Stok Hareketleri
+        </a>
+        <a asp-action="Create" class="btn btn-primary">
+            + Yeni İlaç Ekle
+        </a>
+    </div>
 </div>
 
 <div class="card shadow-sm">

@@ -42,6 +42,11 @@
                                     <td>@muayene.MuayeneTarihi.ToString("dd.MM.yyyy")</td>
                                     <td>@muayene.MuayeneSaati.ToString(@"hh\:mm")</td>
                                     <td>@muayene.YapilanIslem</td>
+                                    <td>
+                                        @(muayene.Durum == VetCare.Models.RandevuDurumu.Bekliyor ? "Bekliyor"
+                                          : muayene.Durum == VetCare.Models.RandevuDurumu.Iptal ? "İptal"
+                                          : "Tamamlandı")
+                                    </td>
 
                                     <td>
                                         <a asp-action="Edit"

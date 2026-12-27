@@ -59,6 +59,7 @@ namespace VetCare.Controllers
             model.SonMuayeneler = _context.Muayeneler
                 .Include(x => x.Pet)
                 .ThenInclude(x => x!.Owner)
+                .Where(x => x.Durum == RandevuDurumu.Tamamlandi)
                 .OrderByDescending(x => x.MuayeneTarihi)
                 .ThenByDescending(x => x.MuayeneSaati)
                 .Take(5)

@@ -238,6 +238,9 @@ namespace VetCare_.Migrations
                     b.Property<DateTime>("AsiTarihi")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("HatirlatilanTarih")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("PetId")
                         .HasColumnType("int");
 
@@ -299,6 +302,9 @@ namespace VetCare_.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Durum")
+                        .HasColumnType("int");
 
                     b.Property<TimeSpan>("MuayeneSaati")
                         .HasColumnType("time");
@@ -375,9 +381,6 @@ namespace VetCare_.Migrations
 
                     b.Property<string>("Gender")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("IdentityUserId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal?>("Kilo")

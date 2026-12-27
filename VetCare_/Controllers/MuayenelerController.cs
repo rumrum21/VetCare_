@@ -82,6 +82,7 @@ namespace VetCare.Controllers
                 mevcutMuayene.MuayeneTarihi = muayene.MuayeneTarihi;
                 mevcutMuayene.MuayeneSaati = muayene.MuayeneSaati;
                 mevcutMuayene.YapilanIslem = muayene.YapilanIslem;
+                mevcutMuayene.Durum = muayene.Durum;
 
                 await _context.SaveChangesAsync();
 
