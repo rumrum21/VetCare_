@@ -1,57 +1,60 @@
-﻿
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetCare.Data;
 using VetCare.Models;
-using Microsoft.AspNetCore.Authorization;
+
 namespace VetCare.Controllers
 {
     [Authorize(Roles = "Admin,Veteriner")]
     public class MuayenelerController : Controller
     {
         private readonly VetCareDbContext _context;
+        private readonly UserManager<IdentityUser> _userManager;
 
-        public MuayenelerController(VetCareDbContext context)
+        public MuayenelerController(VetCareDbContext context, UserManager<IdentityUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
-        // Muayene kayıtlarını listele
         public async Task<IActionResult> Index()
         {
             var muayeneler = await _context.Muayeneler
                 .Include(m => m.Pet)
                 .ThenInclude(p => p!.Owner)
+                .OrderByDescending(m => m.MuayeneTarihi)
+                .ThenByDescending(m => m.MuayeneSaati)
                 .ToListAsync();
 
+            await LoadVeterinerler();
             return View(muayeneler);
         }
 
-        // Yeni muayene sayfası
         public async Task<IActionResult> Create()
         {
-            await LoadPets();
+            await LoadLists();
             return View();
         }
 
-        // Yeni muayene kaydet
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Muayene muayene)
         {
+            await RandevuKontrol(muayene);
+
             if (ModelState.IsValid)
             {
                 _context.Muayeneler.Add(muayene);
                 await _context.SaveChangesAsync();
-
                 return RedirectToAction(nameof(Index));
             }
 
-            await LoadPets();
+            await LoadLists();
             return View(muayene);
         }
 
-        // Muayene düzenleme sayfası
         public async Task<IActionResult> Edit(int id)
         {
             var muayene = await _context.Muayeneler.FindAsync(id);
@@ -59,11 +62,10 @@ namespace VetCare.Controllers
             if (muayene == null)
                 return NotFound();
 
-            await LoadPets();
+            await LoadLists();
             return View(muayene);
         }
 
-        // Muayene güncelle
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Muayene muayene)
@@ -71,29 +73,30 @@ namespace VetCare.Controllers
             if (id != muayene.Id)
                 return NotFound();
 
+            await RandevuKontrol(muayene);
+
             if (ModelState.IsValid)
             {
-                var mevcutMuayene = await _context.Muayeneler.FindAsync(id);
+                var mevcut = await _context.Muayeneler.FindAsync(id);
 
-                if (mevcutMuayene == null)
+                if (mevcut == null)
                     return NotFound();
 
-                mevcutMuayene.PetId = muayene.PetId;
-                mevcutMuayene.MuayeneTarihi = muayene.MuayeneTarihi;
-                mevcutMuayene.MuayeneSaati = muayene.MuayeneSaati;
-                mevcutMuayene.YapilanIslem = muayene.YapilanIslem;
-                mevcutMuayene.Durum = muayene.Durum;
+                mevcut.PetId = muayene.PetId;
+                mevcut.VeterinerId = muayene.VeterinerId;
+                mevcut.MuayeneTarihi = muayene.MuayeneTarihi;
+                mevcut.MuayeneSaati = muayene.MuayeneSaati;
+                mevcut.YapilanIslem = muayene.YapilanIslem;
+                mevcut.Durum = muayene.Durum;
 
                 await _context.SaveChangesAsync();
-
                 return RedirectToAction(nameof(Index));
             }
 
-            await LoadPets();
+            await LoadLists();
             return View(muayene);
         }
 
-        // Muayene sil
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
@@ -109,12 +112,43 @@ namespace VetCare.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // Hayvanları seçim listesine yükle
-        private async Task LoadPets()
+        // Aynı veterinere çakışan randevu verilmesini engeller
+        private async Task RandevuKontrol(Muayene muayene)
         {
-            ViewBag.Pets = await _context.Pets
-                .Include(p => p.Owner)
+            if (muayene.Durum == RandevuDurumu.Iptal)
+                return;
+
+            if (string.IsNullOrEmpty(muayene.VeterinerId))
+            {
+                if (muayene.Durum == RandevuDurumu.Bekliyor)
+                    ModelState.AddModelError("VeterinerId", "Veteriner seçimi zorunludur.");
+                return;
+            }
+
+            var gununRandevulari = await _context.Muayeneler
+                .AsNoTracking()
+                .Where(x => x.Id != muayene.Id &&
+                            x.VeterinerId == muayene.VeterinerId &&
+                            x.MuayeneTarihi == muayene.MuayeneTarihi &&
+                            x.Durum != RandevuDurumu.Iptal)
                 .ToListAsync();
+
+            bool cakisiyor = gununRandevulari.Any(x =>
+                Math.Abs((x.MuayeneSaati - muayene.MuayeneSaati).TotalMinutes) < 30);
+
+            if (cakisiyor)
+                ModelState.AddModelError("", "Bu veterinerin seçilen saatte başka bir randevusu var.");
+        }
+
+        private async Task LoadVeterinerler()
+        {
+            ViewBag.Veterinerler = await _userManager.GetUsersInRoleAsync("Veteriner");
+        }
+
+        private async Task LoadLists()
+        {
+            ViewBag.Pets = await _context.Pets.Include(p => p.Owner).ToListAsync();
+            await LoadVeterinerler();
         }
     }
 }

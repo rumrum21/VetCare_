@@ -6,17 +6,20 @@ using System.Security.Claims;
 using VetCare.Data;
 using VetCare.Models;
 using QRCoder;
-
+using System.Net;
+using System.Net.Sockets;
 namespace VetCare.Controllers
 {
     [Authorize]
     public class PetsController : Controller
     {
         private readonly VetCareDbContext _context;
+        private readonly IConfiguration _config;
 
-        public PetsController(VetCareDbContext context)
+        public PetsController(VetCareDbContext context, IConfiguration config)
         {
             _context = context;
+            _config = config;
         }
 
         // Hayvanları listeleme: Sadece Admin ve Veteriner
@@ -168,7 +171,18 @@ namespace VetCare.Controllers
                 await _context.SaveChangesAsync();
             }
 
-            string url = $"http://10.36.80.193:5018/Pets/SaglikKarnesi?token={pet.SaglikKarnesiToken}";
+            string? adres = _config["QrAdresi"];
+
+            if (string.IsNullOrWhiteSpace(adres))
+            {
+                // Bilgisayarın o anki ağ IP'sini bulur (paket göndermez)
+                using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+                socket.Connect("8.8.8.8", 65530);
+                var ip = ((IPEndPoint)socket.LocalEndPoint!).Address;
+                adres = $"http://{ip}:5018";
+            }
+
+            string url = $"{adres}/Pets/SaglikKarnesi?token={pet.SaglikKarnesiToken}";
 
             using var qrGenerator = new QRCodeGenerator();
             using var qrCodeData = qrGenerator.CreateQrCode(

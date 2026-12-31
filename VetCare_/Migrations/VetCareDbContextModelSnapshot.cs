@@ -315,6 +315,9 @@ namespace VetCare_.Migrations
                     b.Property<int>("PetId")
                         .HasColumnType("int");
 
+                    b.Property<string>("VeterinerId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("YapilanIslem")
                         .IsRequired()
                         .HasMaxLength(500)

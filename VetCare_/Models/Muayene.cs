@@ -26,7 +26,7 @@ namespace VetCare.Models
         public string YapilanIslem { get; set; } = string.Empty;
 
         public RandevuDurumu Durum { get; set; } = RandevuDurumu.Bekliyor;
-
+        public string? VeterinerId { get; set; }
         public Pet? Pet { get; set; }
     }
 }
